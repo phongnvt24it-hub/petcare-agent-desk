@@ -1,4 +1,4 @@
-﻿version: '3.8'
+version: '3.8'
 
 services:
   postgres:
@@ -60,10 +60,12 @@ services:
       - app_network
 
   tunnel:
-    image: cloudflare/cloudflared:latest
+    image: ngrok/ngrok:latest
     container_name: petcare_tunnel
     restart: always
-    command: tunnel --no-autoupdate --url http://frontend:3000
+    environment:
+      NGROK_AUTHTOKEN: 3MiQLPnJiEOHuIzHXWaKTj0bkFC_4duXmBrvKtDzRMJJsBXSs
+    command: http frontend:3000 --url=https://dart-humorist-mangle.ngrok-free.dev
     depends_on:
       - frontend
     networks:

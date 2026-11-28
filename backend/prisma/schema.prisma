@@ -21,14 +21,16 @@ enum TicketStatus {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String
-  role      Role     @default(CUSTOMER)
-  tickets   Ticket[] @relation("CustomerTickets")
-  assigned  Ticket[] @relation("AgentTickets")
-  createdAt DateTime @default(now())
+  id             String   @id @default(uuid())
+  email          String   @unique
+  password       String
+  name           String
+  role           Role     @default(CUSTOMER)
+  faceDescriptor String?
+  isFaceVerified Boolean  @default(false)
+  tickets        Ticket[] @relation("CustomerTickets")
+  assigned       Ticket[] @relation("AgentTickets")
+  createdAt      DateTime @default(now())
 }
 
 model Ticket {

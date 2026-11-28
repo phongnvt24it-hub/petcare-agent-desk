@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -209,7 +209,7 @@ function renderMessageWithAttachment(content: string, isCustomer: boolean) {
 }
 
 export default function OmniCustomerPortal() {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = "/api";
 
   const [selectedCatId, setSelectedCatId] = useState(SERVICE_CATEGORIES[0].id);
   const [selectedSubIdx, setSelectedSubIdx] = useState(0);
