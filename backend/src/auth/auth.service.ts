@@ -197,4 +197,54 @@ export class AuthService {
       message: `Xác thực danh tính thành công (Độ khớp: ${matchPercent}%)`,
     };
   }
+
+  async googleAuth(dto: { idToken?: string; email?: string; name?: string }) {
+    let email = (dto.email || '').trim().toLowerCase();
+    let name = (dto.name || '').trim();
+
+    if (dto.idToken) {
+      const verifyRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(dto.idToken)}`,
+      );
+      if (!verifyRes.ok) {
+        throw new Error('Token Google không hợp lệ hoặc đã hết hạn.');
+      }
+      const payload: any = await verifyRes.json();
+      email = (payload.email || '').toLowerCase();
+      name = payload.name || email.split('@')[0];
+    }
+
+    if (!email) {
+      throw new Error('Không lấy được địa chỉ Gmail từ tài khoản Google.');
+    }
+
+    let user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          email,
+          name: name || email.split('@')[0],
+          password: `GOOGLE_OAUTH_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+          role: 'CUSTOMER',
+        },
+      });
+    }
+
+    const token = this.jwtService.sign({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    });
+
+    return {
+      access_token: token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+      hasFaceRegistered: Boolean(user.faceDescriptor && user.isFaceVerified),
+    };
+  }
 }

@@ -1,50 +1,35 @@
-import { Controller, Get, Post, Patch, Body, Param, Headers, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Headers } from '@nestjs/common';
 import { TicketsService } from './tickets.service';
-import { JwtService } from '@nestjs/jwt';
 
 @Controller('tickets')
 export class TicketsController {
-  constructor(
-    private readonly ticketsService: TicketsService,
-    private readonly jwtService: JwtService,
-  ) {}
-
-  private getCustomerIdFromHeader(authHeader?: string): string {
-    if (!authHeader) throw new UnauthorizedException('Thiếu token xác thực');
-    const token = authHeader.replace('Bearer ', '');
-    const decoded = this.jwtService.decode(token) as { sub?: string; id?: string };
-    const customerId = decoded?.sub || decoded?.id;
-    if (!customerId) throw new UnauthorizedException('Token không hợp lệ');
-    return customerId;
-  }
-
-  @Post()
-  create(
-    @Headers('authorization') authHeader: string,
-    @Body() body: { title: string; description: string },
-  ) {
-    const customerId = this.getCustomerIdFromHeader(authHeader);
-    return this.ticketsService.createTicket(customerId, body.title, body.description);
-  }
+  constructor(private readonly ticketsService: TicketsService) {}
 
   @Get()
   findAll() {
-    return this.ticketsService.getAllTickets();
+    return this.ticketsService.findAll();
+  }
+
+  @Post()
+  create(@Body() dto: any, @Headers('authorization') authHeader?: string) {
+    let tokenUserId = dto?.customerId || '';
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const payloadPart = authHeader.split('.')[1];
+        const decoded = JSON.parse(Buffer.from(payloadPart, 'base64').toString('utf8'));
+        if (decoded?.sub) tokenUserId = decoded.sub;
+      } catch {}
+    }
+    return this.ticketsService.create({ ...dto, customerId: tokenUserId });
   }
 
   @Post(':id/messages')
-  reply(
-    @Param('id') id: string,
-    @Body() body: { content: string; sender?: string },
-  ) {
-    return this.ticketsService.addMessage(id, body.content, body.sender || 'AGENT');
+  addMessage(@Param('id') id: string, @Body() dto: any) {
+    return this.ticketsService.addMessage(id, dto);
   }
 
   @Patch(':id/status')
-  updateStatus(
-    @Param('id') id: string,
-    @Body() body: { status: string },
-  ) {
-    return this.ticketsService.updateStatus(id, body.status);
+  updateStatus(@Param('id') id: string, @Body('status') status: any) {
+    return this.ticketsService.updateStatus(id, status);
   }
 }

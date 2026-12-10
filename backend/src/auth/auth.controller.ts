@@ -20,6 +20,11 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @Post('google')
+  googleAuth(@Body() dto: any) {
+    return this.authService.googleAuth(dto);
+  }
+
   @Post('face-register')
   faceRegister(@Body() dto: any) {
     return this.authService.registerFace(dto);

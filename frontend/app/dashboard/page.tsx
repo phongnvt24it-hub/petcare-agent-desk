@@ -82,22 +82,13 @@ const RESOURCE_QUICK_ATTACHMENTS = [
 function detectDomainBadge(title: string) {
   const lower = title.toLowerCase();
   if (lower.includes("việc làm") || lower.includes("part-time") || lower.includes("tuyển")) {
-    return {
-      text: "Việc làm",
-      color: "bg-sky-500/15 text-sky-300 border-sky-400/30",
-    };
+    return { text: "Việc làm", color: "bg-sky-500/15 text-sky-300 border-sky-400/30" };
   }
   if (lower.includes("y tế") || lower.includes("bệnh viện") || lower.includes("sốt")) {
-    return {
-      text: "Y tế",
-      color: "bg-rose-500/15 text-rose-300 border-rose-400/30",
-    };
+    return { text: "Y tế", color: "bg-rose-500/15 text-rose-300 border-rose-400/30" };
   }
   if (lower.includes("ẩm thực") || lower.includes("quán") || lower.includes("cafe")) {
-    return {
-      text: "Ẩm thực",
-      color: "bg-amber-500/15 text-amber-300 border-amber-400/30",
-    };
+    return { text: "Ẩm thực", color: "bg-amber-500/15 text-amber-300 border-amber-400/30" };
   }
   if (
     lower.includes("poodle") ||
@@ -106,15 +97,9 @@ function detectDomainBadge(title: string) {
     lower.includes("spa") ||
     lower.includes("pet")
   ) {
-    return {
-      text: "Thú cưng",
-      color: "bg-orange-500/15 text-orange-300 border-orange-400/30",
-    };
+    return { text: "Thú cưng", color: "bg-orange-500/15 text-orange-300 border-orange-400/30" };
   }
-  return {
-    text: "Tư vấn AI",
-    color: "bg-indigo-500/15 text-indigo-300 border-indigo-400/30",
-  };
+  return { text: "Tư vấn AI", color: "bg-indigo-500/15 text-indigo-300 border-indigo-400/30" };
 }
 
 function playNotificationBell() {
@@ -124,7 +109,6 @@ function playNotificationBell() {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
-
     const playTone = (freq: number, startTime: number, duration: number) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -137,29 +121,233 @@ function playNotificationBell() {
       osc.start(startTime);
       osc.stop(startTime + duration);
     };
-
     playTone(880, now, 0.35);
     playTone(659.25, now + 0.18, 0.5);
   } catch {}
 }
 
+function renderClickableText(text: string, isAgent: boolean) {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return (
+    <p className="whitespace-pre-line break-words leading-relaxed">
+      {parts.map((part, idx) =>
+        /^https?:\/\//.test(part) ? (
+          <a
+            key={idx}
+            href={part}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center gap-1 underline font-bold break-all transition ${
+              isAgent ? "text-amber-200 hover:text-white" : "text-cyan-300 hover:text-cyan-100"
+            }`}
+          >
+            <span>🔗 {part}</span>
+            <span className="text-[11px] no-underline">↗</span>
+          </a>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </p>
+  );
+}
+
+function isDirectImageUrl(url: string) {
+  return (
+    url.startsWith("data:image/") ||
+    /\.(jpg|jpeg|png|gif|webp|svg|bmp)(\?.*)?$/i.test(url) ||
+    url.includes("image.pollinations.ai") ||
+    url.includes("images.unsplash.com")
+  );
+}
+
 function renderChatContent(content: string, isAgent: boolean) {
-  const imgMatch = content.match(/\[IMG:(https?:\/\/[^\]]+)\]/);
-  const cleanText = content.replace(/\[IMG:https?:\/\/[^\]]+\]/g, "").trim();
+  const imgMatch = content.match(/\[IMG:([^\]]+)\]/);
+  const audioMatch = content.match(/\[AUDIO:(data:audio\/[^\]]+)\]/);
+  const fileMatch = content.match(/\[FILE:([^|\]]+)\|([^|\]]+)\|(data:[^\]]+)\]/);
+  const locMatch = content.match(/\[LOC:([0-9.-]+),([0-9.-]+)\]/);
+
+  const cleanText = content
+    .replace(/\[IMG:[^\]]+\]/g, "")
+    .replace(/\[AUDIO:data:audio\/[^\]]+\]/g, "")
+    .replace(/\[FILE:[^\]]+\]/g, "")
+    .replace(/\[LOC:[^\]]+\]/g, "")
+    .trim();
+
+  const attachmentUrl = imgMatch ? imgMatch[1] : "";
+  const isImage = attachmentUrl ? isDirectImageUrl(attachmentUrl) : false;
+
   return (
     <div className="space-y-2.5">
-      {cleanText && <p className="whitespace-pre-line leading-relaxed">{cleanText}</p>}
-      {imgMatch && (
+      {cleanText && renderClickableText(cleanText, isAgent)}
+
+      {fileMatch && (
+        <div className="p-3 rounded-2xl bg-slate-950/75 border border-cyan-400/40 flex items-center justify-between gap-3">
+          <div className="min-w-0 flex items-center gap-2.5">
+            <span className="text-2xl shrink-0">📄</span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white truncate">{fileMatch[1]}</p>
+              <p className="text-[11px] text-slate-400">{fileMatch[2]}</p>
+            </div>
+          </div>
+          <a
+            href={fileMatch[3]}
+            download={fileMatch[1]}
+            className="shrink-0 px-3 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold transition"
+          >
+            ⬇️ Tải về
+          </a>
+        </div>
+      )}
+
+      {locMatch && (
+        <a
+          href={`https://www.google.com/maps?q=${locMatch[1]},${locMatch[2]}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block p-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 transition"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-200">
+            <span>📍 Vị trí GPS Khách hàng chia sẻ</span>
+            <span>Mở Google Maps ↗</span>
+          </div>
+          <p className="text-[11px] text-emerald-100/80 font-mono mt-1">
+            {Number(locMatch[1]).toFixed(5)}, {Number(locMatch[2]).toFixed(5)}
+          </p>
+        </a>
+      )}
+
+      {audioMatch && (
+        <div
+          className={`p-2.5 rounded-xl border ${
+            isAgent
+              ? "bg-slate-950/35 border-indigo-200/35"
+              : "bg-slate-950/75 border-cyan-400/35"
+          }`}
+        >
+          <p className="text-[11px] font-semibold mb-1.5 flex items-center gap-1.5 opacity-90">
+            <span>🎙️ {isAgent ? "Phản hồi thoại của Chuyên viên" : "Tin nhắn thoại từ Khách hàng"}</span>
+          </p>
+          <audio
+            controls
+            preload="metadata"
+            src={audioMatch[1]}
+            className="h-9 w-56 sm:w-64 max-w-full rounded-lg"
+          />
+        </div>
+      )}
+
+      {attachmentUrl && isImage && (
         <div
           className={`rounded-xl overflow-hidden border ${
             isAgent ? "border-indigo-300/40" : "border-white/15"
           }`}
         >
-          <img src={imgMatch[1]} alt="Đính kèm" className="w-full max-h-56 object-cover" />
+          <img src={attachmentUrl} alt="Đính kèm" className="w-full max-h-56 object-cover" />
         </div>
+      )}
+
+      {attachmentUrl && !isImage && (
+        <a
+          href={attachmentUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block p-3 rounded-xl bg-slate-950/60 hover:bg-slate-950/80 border border-cyan-300/40 transition"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-cyan-200">
+            <span>🔗 Liên kết đính kèm</span>
+            <span>Mở link ↗</span>
+          </div>
+          <p className="text-[11px] text-white/90 underline break-all mt-1">{attachmentUrl}</p>
+        </a>
       )}
     </div>
   );
+}
+
+async function processAgentFileDrop(
+  file: File,
+  ticketId: string,
+  apiUrl: string,
+  onDone: () => void
+) {
+  if (file.size > 4 * 1024 * 1024) {
+    alert("Vui lòng chọn tệp dưới 4MB!");
+    return;
+  }
+  const formatSize = (bytes: number) =>
+    bytes < 1024 * 1024
+      ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+      : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+  if (file.type.startsWith("image/")) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = async () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.8);
+        await fetch(`${apiUrl}/tickets/${ticketId}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            content: `🖼️ Hình ảnh từ Chuyên viên: ${file.name} [IMG:${compressed}]`,
+            sender: "AGENT",
+          }),
+        });
+        onDone();
+      };
+      img.src = ev.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const dataUrl = ev.target?.result as string;
+    if (!dataUrl) return;
+    await fetch(`${apiUrl}/tickets/${ticketId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content: `📎 Tài liệu từ Chuyên viên [FILE:${file.name}|${formatSize(file.size)}|${dataUrl}]`,
+        sender: "AGENT",
+      }),
+    });
+    onDone();
+  };
+  reader.readAsDataURL(file);
+}
+
+function extractCustomerInfo(t: Ticket, meta?: TicketMeta) {
+  if (meta?.customerName) return { name: meta.customerName, phone: meta.customerPhone || "" };
+  const nameMatch = t.description?.match(/Khách hàng:\s*([^(\n|]+)/);
+  const phoneMatch = t.description?.match(/SĐT:\s*([0-9+\s.-]{8,15})/);
+  return {
+    name: (nameMatch ? nameMatch[1].trim() : "") || t.customer?.name || "Khách hàng",
+    phone: phoneMatch ? phoneMatch[1].trim() : "",
+  };
+}
+
+function extractTicketRating(t: Ticket) {
+  const reviewMsg = [...(t.messages || [])]
+    .reverse()
+    .find((m) => m.content.includes("KHÁCH HÀNG ĐÁNH GIÁ DỊCH VỤ"));
+  if (!reviewMsg) return null;
+  const starMatch = reviewMsg.content.match(/\((\d)\/5 sao\)/);
+  const commentMatch = reviewMsg.content.match(/"([^"]*)"/);
+  return {
+    stars: starMatch ? Number(starMatch[1]) : 5,
+    comment: commentMatch ? commentMatch[1] : "",
+  };
 }
 
 export default function OmniAgentDesk() {
@@ -174,8 +362,17 @@ export default function OmniAgentDesk() {
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [replyText, setReplyText] = useState("");
   const [attachedImageUrl, setAttachedImageUrl] = useState("");
-  const [ticketMetaMap, setTicketMetaMap] = useState<Record<string, TicketMeta>>({});
+  const [isAgentDragging, setIsAgentDragging] = useState(false);
+  const agentFileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [isRecordingAgentVoice, setIsRecordingAgentVoice] = useState(false);
+  const [agentRecordSec, setAgentRecordSec] = useState(0);
+  const agentRecorderRef = useRef<MediaRecorder | null>(null);
+  const agentChunksRef = useRef<Blob[]>([]);
+  const agentTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const agentSendFlagRef = useRef<boolean>(false);
+
+  const [ticketMetaMap, setTicketMetaMap] = useState<Record<string, TicketMeta>>({});
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [showBellDropdown, setShowBellDropdown] = useState(false);
   const [toastAlert, setToastAlert] = useState<NotificationItem | null>(null);
@@ -186,7 +383,7 @@ export default function OmniAgentDesk() {
     const token = localStorage.getItem("access_token");
     const is2faVerified = sessionStorage.getItem("staff_2fa_verified");
     if (!token || is2faVerified !== "true") {
-      router.push("/");
+      router.push("/staff");
       return;
     }
     setStaffEmail(sessionStorage.getItem("staff_email") || "Chuyên viên Tư vấn");
@@ -254,6 +451,74 @@ export default function OmniAgentDesk() {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [selectedTicket?.id, selectedTicket?.messages?.length]);
 
+  const startAgentVoiceRecord = async () => {
+    if (!selectedTicket || isRecordingAgentVoice) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/mp4")
+        ? "audio/mp4"
+        : "";
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32000 })
+        : new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+
+      agentChunksRef.current = [];
+      agentSendFlagRef.current = false;
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) agentChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        if (agentTimerRef.current) clearInterval(agentTimerRef.current);
+        setIsRecordingAgentVoice(false);
+        const dur = agentRecordSec;
+        setAgentRecordSec(0);
+
+        if (!agentSendFlagRef.current || agentChunksRef.current.length === 0 || !selectedTicket)
+          return;
+        const audioBlob = new Blob(agentChunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Audio = reader.result as string;
+          if (!base64Audio) return;
+          const res = await fetch(`${API_URL}/tickets/${selectedTicket.id}/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              content: `🎙️ Tư vấn thoại từ Chuyên viên (${Math.max(1, dur)}s) [AUDIO:${base64Audio}]`,
+              sender: "AGENT",
+            }),
+          });
+          if (res.ok) await fetchTickets();
+        };
+        reader.readAsDataURL(audioBlob);
+      };
+
+      agentRecorderRef.current = recorder;
+      recorder.start();
+      setIsRecordingAgentVoice(true);
+      setAgentRecordSec(0);
+      agentTimerRef.current = setInterval(() => {
+        setAgentRecordSec((prev) => prev + 1);
+      }, 1000);
+    } catch {
+      alert("Không thể mở Micro trên máy chuyên viên! Vui lòng cấp quyền Micro.");
+    }
+  };
+
+  const stopAgentVoiceRecord = (send: boolean) => {
+    agentSendFlagRef.current = send;
+    if (agentRecorderRef.current && agentRecorderRef.current.state !== "inactive") {
+      agentRecorderRef.current.stop();
+    }
+  };
+
   const handleAgentReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((!replyText.trim() && !attachedImageUrl.trim()) || !selectedTicket) return;
@@ -272,9 +537,7 @@ export default function OmniAgentDesk() {
     });
 
     if (res.ok) {
-      const updated = await res.json();
-      setSelectedTicket(updated);
-      fetchTickets();
+      await fetchTickets();
     }
   };
 
@@ -287,16 +550,14 @@ export default function OmniAgentDesk() {
       body: JSON.stringify({ status: nextStatus }),
     });
     if (res.ok) {
-      const updated = await res.json();
-      setSelectedTicket(updated);
-      fetchTickets();
+      await fetchTickets();
     }
   };
 
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     sessionStorage.clear();
-    router.push("/");
+    router.push("/staff");
   };
 
   const openTickets = tickets.filter((t) => t.status !== "RESOLVED");
@@ -305,14 +566,13 @@ export default function OmniAgentDesk() {
 
   const displayedTickets = baseList.filter((t) => {
     const meta = ticketMetaMap[t.id];
-    const senderName = (meta?.customerName || t.customer?.name || "").toLowerCase();
+    const senderName = extractCustomerInfo(t, meta).name.toLowerCase();
     const titleLower = t.title.toLowerCase();
     const descLower = t.description.toLowerCase();
     const q = searchQuery.trim().toLowerCase();
 
     const matchesSearch =
       !q || senderName.includes(q) || titleLower.includes(q) || descLower.includes(q);
-
     if (!matchesSearch) return false;
     if (domainFilter === "ALL") return true;
     if (domainFilter === "JOB")
@@ -333,18 +593,17 @@ export default function OmniAgentDesk() {
 
   const unreadNotifCount = notifications.filter((n) => !n.read).length;
   const activeMeta = selectedTicket ? ticketMetaMap[selectedTicket.id] : null;
-  const botSuggestion = selectedTicket?.messages?.find((m) => m.sender === "BOT");
+  const botSuggestion = (selectedTicket?.messages || []).find((m) => m.sender === "BOT");
+  const activeRating = selectedTicket ? extractTicketRating(selectedTicket) : null;
 
   return (
     <div className="min-h-screen bg-[#060913] text-slate-100 flex flex-col relative overflow-x-hidden">
-      {/* Hiệu ứng quầng sáng nền Ambient Cyber Glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-indigo-600/20 blur-[130px]" />
         <div className="absolute top-1/3 -right-24 w-[460px] h-[460px] rounded-full bg-cyan-500/15 blur-[130px]" />
         <div className="absolute -bottom-32 left-1/3 w-[480px] h-[480px] rounded-full bg-fuchsia-600/10 blur-[140px]" />
       </div>
 
-      {/* Toast thông báo yêu cầu mới */}
       {toastAlert && (
         <div
           onClick={() => {
@@ -366,7 +625,6 @@ export default function OmniAgentDesk() {
         </div>
       )}
 
-      {/* Header Chuyên viên AI Command Center */}
       <header className="relative z-30 bg-slate-950/75 backdrop-blur-xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.4)]">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-cyan-400 text-white flex items-center justify-center text-xl shadow-[0_0_20px_rgba(99,102,241,0.5)]">
@@ -377,16 +635,13 @@ export default function OmniAgentDesk() {
               <h1 className="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">
                 OmniCare AI Command Desk
               </h1>
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Verified Face eKYC
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Chuyên viên trực ca: <strong className="text-indigo-200">{staffEmail}</strong>{" "}
-              <span className="hidden sm:inline text-slate-500">
-                • Điều phối Việc làm, Y tế, Ẩm thực & Thú cưng
-              </span>
+              Chuyên viên trực ca: <strong className="text-indigo-200">{staffEmail}</strong>
             </p>
           </div>
         </div>
@@ -408,7 +663,7 @@ export default function OmniAgentDesk() {
             >
               <span className="text-base">🔔</span>
               {unreadNotifCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-[0_0_10px_rgba(244,63,94,0.7)]">
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">
                   {unreadNotifCount}
                 </span>
               )}
@@ -462,10 +717,9 @@ export default function OmniAgentDesk() {
         </div>
       </header>
 
-      {/* Không gian làm việc 3 cột Dark Glassmorphism */}
       <div className="relative z-10 flex-1 max-w-[1480px] w-full mx-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Cột 1: Điều hướng & Mở trang Khách hàng */}
-        <aside className="lg:col-span-2 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-4 flex flex-col justify-between lg:h-[780px]">
+        {/* Cột 1 */}
+        <aside className="lg:col-span-2 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 p-4 flex flex-col justify-between lg:h-[780px]">
           <div className="space-y-2">
             <p className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Bàn làm việc Chuyên viên
@@ -475,16 +729,12 @@ export default function OmniAgentDesk() {
               onClick={() => setActiveTab("INBOX")}
               className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition ${
                 activeTab === "INBOX"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-[0_0_20px_rgba(99,102,241,0.4)] border border-indigo-400/30"
+                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border border-indigo-400/30"
                   : "text-slate-300 hover:bg-white/5"
               }`}
             >
               <span>📥 Hộp thư đến</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] ${
-                  activeTab === "INBOX" ? "bg-white/20 text-white" : "bg-white/10 text-slate-300"
-                }`}
-              >
+              <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/15">
                 {openTickets.length}
               </span>
             </button>
@@ -493,18 +743,12 @@ export default function OmniAgentDesk() {
               onClick={() => setActiveTab("RESOLVED")}
               className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition ${
                 activeTab === "RESOLVED"
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-[0_0_20px_rgba(16,185,129,0.35)] border border-emerald-400/30"
+                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white border border-emerald-400/30"
                   : "text-slate-300 hover:bg-white/5"
               }`}
             >
               <span>✅ Đã giải quyết</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] ${
-                  activeTab === "RESOLVED"
-                    ? "bg-white/20 text-white"
-                    : "bg-white/10 text-slate-300"
-                }`}
-              >
+              <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/15">
                 {resolvedTickets.length}
               </span>
             </button>
@@ -515,8 +759,8 @@ export default function OmniAgentDesk() {
               </p>
               <button
                 type="button"
-                onClick={() => window.open("/portal", "_blank")}
-                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold bg-gradient-to-r from-cyan-500/15 to-indigo-500/20 text-cyan-200 hover:from-cyan-500/25 hover:to-indigo-500/30 border border-cyan-400/30 shadow-[0_0_15px_rgba(34,211,238,0.12)] transition group"
+                onClick={() => window.open("/", "_blank")}
+                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold bg-gradient-to-r from-cyan-500/15 to-indigo-500/20 text-cyan-200 hover:from-cyan-500/25 hover:to-indigo-500/30 border border-cyan-400/30 transition group"
               >
                 <span className="flex items-center gap-2">
                   <span>🌐</span>
@@ -531,12 +775,12 @@ export default function OmniAgentDesk() {
             <strong className="text-indigo-200 flex items-center gap-1.5 mb-1">
               <span>✨</span> Trợ lý Tra cứu AI
             </strong>
-            Khi khách hỏi việc làm Facebook, bệnh viện hoặc quán ăn, dùng bộ công cụ bên phải để chèn mẫu & gửi ảnh trực tiếp.
+            Kéo thả file, dán ảnh (Ctrl+V), gửi tin nhắn thoại Voice hoặc chèn mẫu tra cứu nhanh ở cột bên phải.
           </div>
         </aside>
 
-        {/* Cột 2: Danh sách yêu cầu kèm tìm kiếm & lọc lĩnh vực */}
-        <section className="lg:col-span-4 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)] flex flex-col h-[680px] lg:h-[780px] overflow-hidden">
+        {/* Cột 2: Danh sách yêu cầu */}
+        <section className="lg:col-span-4 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 flex flex-col h-[680px] lg:h-[780px] overflow-hidden">
           <div className="p-4 border-b border-white/10 bg-white/[0.02] space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-sm text-white">
@@ -550,14 +794,13 @@ export default function OmniAgentDesk() {
               </span>
             </div>
 
-            {/* Thanh tìm kiếm nhanh */}
             <div className="relative">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="🔍 Tìm tên khách hàng, tiêu đề hoặc nội dung..."
-                className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60"
               />
               {searchQuery && (
                 <button
@@ -570,7 +813,6 @@ export default function OmniAgentDesk() {
               )}
             </div>
 
-            {/* Bộ lọc nhanh theo lĩnh vực */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
               {DOMAIN_FILTERS.map((f) => (
                 <button
@@ -579,7 +821,7 @@ export default function OmniAgentDesk() {
                   onClick={() => setDomainFilter(f.id)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition ${
                     domainFilter === f.id
-                      ? "bg-indigo-500 text-white shadow-[0_0_12px_rgba(99,102,241,0.45)]"
+                      ? "bg-indigo-500 text-white"
                       : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
                   }`}
                 >
@@ -598,6 +840,8 @@ export default function OmniAgentDesk() {
             ) : (
               displayedTickets.map((t) => {
                 const meta = ticketMetaMap[t.id];
+                const custInfo = extractCustomerInfo(t, meta);
+                const rating = extractTicketRating(t);
                 const isSelected = selectedTicket?.id === t.id;
                 const badge = detectDomainBadge(t.title);
                 return (
@@ -612,9 +856,7 @@ export default function OmniAgentDesk() {
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px] mb-1.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-bold text-white truncate">
-                          {meta?.customerName || t.customer?.name || "Khách hàng"}
-                        </span>
+                        <span className="font-bold text-white truncate">{custInfo.name}</span>
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${badge.color}`}
                         >
@@ -628,12 +870,19 @@ export default function OmniAgentDesk() {
                         })}
                       </span>
                     </div>
-                    {meta?.customerPhone && (
+                    {custInfo.phone && (
                       <p className="text-[11px] font-semibold text-emerald-400 mb-1">
-                        📞 {meta.customerPhone}
+                        📞 {custInfo.phone}
                       </p>
                     )}
-                    <p className="text-xs font-bold text-indigo-200 truncate">{t.title}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-indigo-200 truncate">{t.title}</p>
+                      {rating && (
+                        <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/35 text-amber-300 text-[10px] font-bold">
+                          ⭐ {rating.stars}/5
+                        </span>
+                      )}
+                    </div>
                     <p className="text-[11px] text-slate-400 truncate mt-0.5">{t.description}</p>
                   </div>
                 );
@@ -642,22 +891,50 @@ export default function OmniAgentDesk() {
           </div>
         </section>
 
-        {/* Cột 3: Bàn xử lý & Kho tra cứu nguồn thực tế */}
-        <section className="lg:col-span-6 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)] flex flex-col h-[720px] lg:h-[780px] overflow-hidden">
+        {/* Cột 3: Bàn xử lý & Kéo thả File / Voice Chat */}
+        <section
+          onDragOver={(e) => {
+            if (selectedTicket) {
+              e.preventDefault();
+              setIsAgentDragging(true);
+            }
+          }}
+          onDragLeave={() => setIsAgentDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsAgentDragging(false);
+            const f = e.dataTransfer.files?.[0];
+            if (f && selectedTicket) {
+              processAgentFileDrop(f, selectedTicket.id, API_URL, fetchTickets);
+            }
+          }}
+          className={`relative lg:col-span-6 bg-slate-900/65 backdrop-blur-xl rounded-3xl border flex flex-col h-[720px] lg:h-[780px] overflow-hidden transition ${
+            isAgentDragging ? "border-cyan-400 ring-4 ring-cyan-400/25" : "border-white/10"
+          }`}
+        >
+          {isAgentDragging && (
+            <div className="absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center border-2 border-dashed border-cyan-400 rounded-3xl pointer-events-none">
+              <span className="text-4xl mb-2">📂</span>
+              <p className="text-base font-extrabold text-cyan-200">
+                Thả file hoặc hình ảnh vào đây để gửi cho khách
+              </p>
+              <p className="text-xs text-slate-400 mt-1">Hỗ trợ Ảnh, PDF, Word, Excel (tối đa 4MB)</p>
+            </div>
+          )}
+
           {selectedTicket ? (
             <>
               <div className="p-4 border-b border-white/10 flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-950/60 to-slate-900/60">
                 <div className="min-w-0">
-                  <h2 className="font-bold text-white text-sm truncate">
-                    {selectedTicket.title}
-                  </h2>
+                  <h2 className="font-bold text-white text-sm truncate">{selectedTicket.title}</h2>
                   <p className="text-xs text-slate-400 mt-0.5 truncate">
                     Khách:{" "}
                     <strong className="text-slate-200">
-                      {activeMeta?.customerName || "Khách hàng"}
+                      {extractCustomerInfo(selectedTicket, activeMeta || undefined).name}
                     </strong>
-                    {activeMeta?.customerPhone ? ` • 📞 ${activeMeta.customerPhone}` : ""}
-                    {activeMeta?.petName ? ` • ${activeMeta.petName}` : ""}
+                    {extractCustomerInfo(selectedTicket, activeMeta || undefined).phone
+                      ? ` • 📞 ${extractCustomerInfo(selectedTicket, activeMeta || undefined).phone}`
+                      : ""}
                   </p>
                 </div>
                 <button
@@ -666,16 +943,28 @@ export default function OmniAgentDesk() {
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
                     selectedTicket.status === "RESOLVED"
                       ? "bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30"
-                      : "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:opacity-95 shadow-[0_0_15px_rgba(16,185,129,0.35)]"
+                      : "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:opacity-95"
                   }`}
                 >
                   {selectedTicket.status === "RESOLVED" ? "↺ Mở lại" : "✓ Hoàn tất & Lưu trữ"}
                 </button>
               </div>
 
-              {/* Khung nội dung chat */}
+              {activeRating && (
+                <div className="mx-4 mt-3 p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35">
+                  <p className="text-xs font-bold text-amber-300">
+                    ⭐ Đánh giá từ Khách hàng: {"★".repeat(activeRating.stars)} ({activeRating.stars}/5)
+                  </p>
+                  {activeRating.comment && (
+                    <p className="text-xs text-amber-100/90 mt-0.5 italic">
+                      "{activeRating.comment}"
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-950/40">
-                {selectedTicket.messages
+                {(selectedTicket.messages || [])
                   .filter((m) => m.sender !== "BOT")
                   .map((msg) => {
                     const isAgent = msg.sender === "AGENT";
@@ -687,7 +976,7 @@ export default function OmniAgentDesk() {
                         <span className="text-[11px] font-medium text-slate-400 mb-1 px-1">
                           {isAgent
                             ? "🎧 Chuyên viên (Bạn)"
-                            : `👤 ${activeMeta?.customerName || "Khách hàng"}`}
+                            : `👤 ${extractCustomerInfo(selectedTicket, activeMeta || undefined).name}`}
                         </span>
                         <div
                           className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm shadow-md ${
@@ -704,23 +993,22 @@ export default function OmniAgentDesk() {
                 <div ref={chatEndRef} />
               </div>
 
-              {/* Trợ lý AI Gợi ý + Công cụ tra cứu & Gửi ảnh cho khách */}
               <div className="p-3.5 bg-indigo-950/40 border-t border-white/10 space-y-2.5">
                 {botSuggestion && (
-                  <div className="text-xs text-indigo-100 bg-indigo-500/15 p-3 rounded-xl border border-indigo-400/25">
+                  <div className="text-xs text-indigo-100 bg-indigo-500/15 p-3 rounded-xl border border-indigo-400/30">
                     {botSuggestion.content}
                   </div>
                 )}
 
                 <div>
-                  <p className="text-[11px] font-bold text-slate-300 mb-1.5">
-                    🔍 Tra cứu nguồn thực tế & Đính kèm nhanh ảnh/thông tin gửi khách:
+                  <p className="text-[11px] font-bold text-indigo-200 mb-1.5">
+                    🔎 Tra cứu nguồn thực tế & Đính kèm nhanh mẫu gửi khách:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    {RESOURCE_QUICK_ATTACHMENTS.map((item, i) => (
+                    {RESOURCE_QUICK_ATTACHMENTS.map((item) => (
                       <div
-                        key={i}
-                        className="flex items-center justify-between gap-1.5 bg-slate-900/90 border border-white/10 hover:border-cyan-400/40 rounded-xl px-2.5 py-1.5 transition"
+                        key={item.label}
+                        className="flex items-center justify-between gap-1.5 bg-slate-900/80 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px]"
                       >
                         <button
                           type="button"
@@ -728,8 +1016,7 @@ export default function OmniAgentDesk() {
                             setReplyText(item.replyTemplate);
                             setAttachedImageUrl(item.imageUrl);
                           }}
-                          className="text-[11px] font-semibold text-slate-200 hover:text-cyan-300 truncate text-left"
-                          title="Chèn mẫu trả lời kèm ảnh minh họa"
+                          className="text-left font-semibold text-slate-200 hover:text-cyan-300 truncate"
                         >
                           {item.label}
                         </button>
@@ -737,8 +1024,7 @@ export default function OmniAgentDesk() {
                           href={item.searchUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[10px] px-2 py-0.5 rounded-lg bg-white/10 hover:bg-cyan-500/20 text-cyan-300 font-bold shrink-0 transition"
-                          title="Mở trang tìm kiếm thực tế"
+                          className="shrink-0 px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 font-semibold"
                         >
                           Tra cứu ↗
                         </a>
@@ -748,41 +1034,92 @@ export default function OmniAgentDesk() {
                 </div>
               </div>
 
-              {/* Ô soạn phản hồi + Link ảnh đính kèm */}
               <form
                 onSubmit={handleAgentReply}
-                className="p-3.5 bg-slate-950/80 border-t border-white/10 space-y-2"
+                className="p-3.5 bg-slate-950/85 border-t border-white/10 space-y-2"
               >
+                <input
+                  type="url"
+                  value={attachedImageUrl}
+                  onChange={(e) => setAttachedImageUrl(e.target.value)}
+                  placeholder="🔗 Dán link ảnh hoặc link trang web (Facebook, Maps...) muốn gửi cho khách..."
+                  className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                />
                 <div className="flex items-center gap-2">
                   <input
-                    type="text"
-                    value={attachedImageUrl}
-                    onChange={(e) => setAttachedImageUrl(e.target.value)}
-                    placeholder="📎 Dán link ảnh (tin tuyển dụng, bản đồ, quán ăn...) muốn gửi cho khách..."
-                    className="flex-1 border border-white/10 bg-slate-900/90 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/50"
+                    ref={agentFileInputRef}
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f && selectedTicket) {
+                        processAgentFileDrop(f, selectedTicket.id, API_URL, fetchTickets);
+                        e.target.value = "";
+                      }
+                    }}
                   />
-                  {attachedImageUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setAttachedImageUrl("")}
-                      className="text-xs text-rose-400 hover:underline font-bold px-2"
-                    >
-                      Xóa ảnh
-                    </button>
-                  )}
-                </div>
+                  <button
+                    type="button"
+                    onClick={() => agentFileInputRef.current?.click()}
+                    title="Kéo thả hoặc chọn file PDF, Word, Excel, Ảnh"
+                    className="shrink-0 px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-bold transition flex items-center gap-1"
+                  >
+                    <span>📎</span>
+                    <span>File</span>
+                  </button>
 
-                <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Soạn phản hồi tư vấn gửi cho khách hàng..."
-                    className="flex-1 border border-white/15 bg-slate-900 text-white placeholder:text-slate-500 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/25"
+                    onPaste={(e) => {
+                      const item = Array.from(e.clipboardData.items).find((i) =>
+                        i.type.startsWith("image/")
+                      );
+                      const file = item?.getAsFile();
+                      if (file && selectedTicket) {
+                        e.preventDefault();
+                        processAgentFileDrop(file, selectedTicket.id, API_URL, fetchTickets);
+                      }
+                    }}
+                    placeholder="Soạn phản hồi, dán ảnh (Ctrl+V) hoặc kéo thả file..."
+                    className="min-w-0 flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
                   />
+
+                  {isRecordingAgentVoice ? (
+                    <div className="flex items-center gap-1.5 bg-rose-500/20 border border-rose-400/40 px-2.5 py-1.5 rounded-xl shrink-0">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+                      <span className="text-xs font-bold text-rose-200">{agentRecordSec}s</span>
+                      <button
+                        type="button"
+                        onClick={() => stopAgentVoiceRecord(false)}
+                        className="px-2 py-1 rounded-lg bg-white/10 text-[11px] text-slate-200 font-semibold"
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stopAgentVoiceRecord(true)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-bold"
+                      >
+                        Gửi Voice
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={startAgentVoiceRecord}
+                      title="Ghi âm giọng nói tư vấn trực tiếp cho khách hàng"
+                      className="shrink-0 px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1"
+                    >
+                      <span>🎙️</span>
+                      <span>Voice</span>
+                    </button>
+                  )}
+
                   <button
                     type="submit"
-                    className="bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-95 text-slate-950 px-5 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_20px_rgba(56,189,248,0.3)] transition"
+                    className="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-95 text-white text-xs font-bold transition"
                   >
                     Gửi thư
                   </button>
@@ -790,15 +1127,13 @@ export default function OmniAgentDesk() {
               </form>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 p-8 text-center">
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-indigo-500/20 to-cyan-500/20 border border-indigo-400/30 flex items-center justify-center text-4xl mb-4 shadow-[0_0_30px_rgba(99,102,241,0.25)]">
-                🌐
-              </div>
-              <p className="text-base font-bold text-white">
-                Chọn một yêu cầu của khách hàng ở cột giữa để hỗ trợ
+            <div className="flex-1 flex flex-col items-center justify-center text-slate-500 p-8 text-center">
+              <span className="text-4xl mb-3">🎧</span>
+              <p className="text-sm font-semibold text-slate-300">
+                Chọn một yêu cầu bên trái để bắt đầu tư vấn trực tiếp
               </p>
-              <p className="text-xs text-slate-400 mt-1.5 max-w-sm leading-relaxed">
-                Hệ thống AI điều phối đa lĩnh vực: Việc làm bán thời gian, Bệnh viện gần nhất, Quán ăn ngon, Chăm sóc thú cưng và Tư vấn tự do.
+              <p className="text-xs text-slate-500 mt-1">
+                Hỗ trợ nhắn tin, kéo thả tài liệu, dán ảnh chụp màn hình và gọi thoại Voice
               </p>
             </div>
           )}
