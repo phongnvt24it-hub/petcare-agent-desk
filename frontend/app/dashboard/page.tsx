@@ -82,13 +82,13 @@ const RESOURCE_QUICK_ATTACHMENTS = [
 function detectDomainBadge(title: string) {
   const lower = title.toLowerCase();
   if (lower.includes("việc làm") || lower.includes("part-time") || lower.includes("tuyển")) {
-    return { text: "Việc làm", color: "bg-sky-500/15 text-sky-300 border-sky-400/30" };
+    return { text: "Việc làm", color: "bg-sky-500/15 text-sky-300 border-sky-400/35" };
   }
   if (lower.includes("y tế") || lower.includes("bệnh viện") || lower.includes("sốt")) {
-    return { text: "Y tế", color: "bg-rose-500/15 text-rose-300 border-rose-400/30" };
+    return { text: "Y tế", color: "bg-rose-500/15 text-rose-300 border-rose-400/35" };
   }
   if (lower.includes("ẩm thực") || lower.includes("quán") || lower.includes("cafe")) {
-    return { text: "Ẩm thực", color: "bg-amber-500/15 text-amber-300 border-amber-400/30" };
+    return { text: "Ẩm thực", color: "bg-amber-500/15 text-amber-300 border-amber-400/35" };
   }
   if (
     lower.includes("poodle") ||
@@ -97,9 +97,9 @@ function detectDomainBadge(title: string) {
     lower.includes("spa") ||
     lower.includes("pet")
   ) {
-    return { text: "Thú cưng", color: "bg-orange-500/15 text-orange-300 border-orange-400/30" };
+    return { text: "Thú cưng", color: "bg-orange-500/15 text-orange-300 border-orange-400/35" };
   }
-  return { text: "Tư vấn AI", color: "bg-indigo-500/15 text-indigo-300 border-indigo-400/30" };
+  return { text: "Tư vấn AI", color: "bg-indigo-500/15 text-indigo-300 border-indigo-400/35" };
 }
 
 function playNotificationBell() {
@@ -183,7 +183,7 @@ function renderChatContent(content: string, isAgent: boolean) {
       {cleanText && renderClickableText(cleanText, isAgent)}
 
       {fileMatch && (
-        <div className="p-3 rounded-2xl bg-slate-950/75 border border-cyan-400/40 flex items-center justify-between gap-3">
+        <div className="p-3 rounded-2xl bg-slate-950/80 border border-cyan-400/40 flex items-center justify-between gap-3">
           <div className="min-w-0 flex items-center gap-2.5">
             <span className="text-2xl shrink-0">📄</span>
             <div className="min-w-0">
@@ -597,11 +597,18 @@ export default function OmniAgentDesk() {
   const activeRating = selectedTicket ? extractTicketRating(selectedTicket) : null;
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#040711] text-slate-100 flex flex-col relative overflow-x-hidden selection:bg-cyan-500/30">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-indigo-600/20 blur-[130px]" />
-        <div className="absolute top-1/3 -right-24 w-[460px] h-[460px] rounded-full bg-cyan-500/15 blur-[130px]" />
-        <div className="absolute -bottom-32 left-1/3 w-[480px] h-[480px] rounded-full bg-fuchsia-600/10 blur-[140px]" />
+        <div
+          className="absolute inset-0 opacity-[0.14]"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px), linear-gradient(to right, rgba(99, 102, 241, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.1) 1px, transparent 1px)",
+            backgroundSize: "28px 28px, 84px 84px, 84px 84px",
+          }}
+        />
+        <div className="absolute -top-36 -left-28 w-[560px] h-[560px] rounded-full bg-indigo-600/20 blur-[140px]" />
+        <div className="absolute top-1/3 -right-28 w-[500px] h-[500px] rounded-full bg-cyan-500/15 blur-[140px]" />
       </div>
 
       {toastAlert && (
@@ -611,7 +618,7 @@ export default function OmniAgentDesk() {
             if (target) setSelectedTicket(target);
             setToastAlert(null);
           }}
-          className="fixed bottom-5 right-5 z-50 w-96 bg-slate-900/90 backdrop-blur-xl text-white rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.35)] border border-indigo-400/40 p-4 cursor-pointer transition hover:scale-[1.02]"
+          className="fixed bottom-5 right-5 z-50 w-96 bg-slate-900/95 backdrop-blur-2xl text-white rounded-2xl shadow-[0_0_35px_rgba(34,211,238,0.35)] border border-cyan-400/45 p-4 cursor-pointer transition hover:scale-[1.02]"
         >
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
@@ -625,24 +632,43 @@ export default function OmniAgentDesk() {
         </div>
       )}
 
-      <header className="relative z-30 bg-slate-950/75 backdrop-blur-xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.4)]">
+      <header className="relative z-30 bg-slate-950/80 backdrop-blur-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-cyan-400 text-white flex items-center justify-center text-xl shadow-[0_0_20px_rgba(99,102,241,0.5)]">
-            🌐
+          <div className="relative">
+            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 opacity-70 blur-sm" />
+            <div className="relative w-11 h-11 rounded-2xl bg-slate-950 border border-white/15 text-cyan-300 flex items-center justify-center text-xl">
+              🌐
+            </div>
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">
+              <h1 className="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-indigo-100 to-cyan-200 bg-clip-text text-transparent">
                 OmniCare AI Command Desk
               </h1>
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold flex items-center gap-1.5">
+              <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-gradient-to-r from-amber-400/20 to-yellow-500/20 text-amber-300 border border-amber-400/40">
+                VIP PRO
+              </span>
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 font-semibold flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Verified Face eKYC
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Chuyên viên trực ca: <strong className="text-indigo-200">{staffEmail}</strong>
+              Chuyên viên trực ca: <strong className="text-cyan-200">{staffEmail}</strong>
             </p>
+          </div>
+        </div>
+
+        <div className="hidden xl:flex items-center gap-3">
+          <div className="px-3.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center gap-2 text-xs">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-slate-400">Đang chờ:</span>
+            <strong className="text-amber-300 font-extrabold">{openTickets.length}</strong>
+          </div>
+          <div className="px-3.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center gap-2 text-xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="text-slate-400">Hoàn tất:</span>
+            <strong className="text-emerald-300 font-extrabold">{resolvedTickets.length}</strong>
           </div>
         </div>
 
@@ -650,7 +676,7 @@ export default function OmniAgentDesk() {
           <button
             type="button"
             onClick={playNotificationBell}
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition"
+            className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition cursor-pointer"
           >
             🔊 Test chuông
           </button>
@@ -659,17 +685,17 @@ export default function OmniAgentDesk() {
             <button
               type="button"
               onClick={() => setShowBellDropdown(!showBellDropdown)}
-              className="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-amber-300 transition"
+              className="relative p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-amber-300 transition cursor-pointer"
             >
               <span className="text-base">🔔</span>
               {unreadNotifCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-lg">
                   {unreadNotifCount}
                 </span>
               )}
             </button>
             {showBellDropdown && (
-              <div className="absolute right-0 mt-2 w-80 bg-slate-900/95 backdrop-blur-xl text-slate-100 rounded-2xl shadow-2xl border border-white/15 overflow-hidden z-40">
+              <div className="absolute right-0 mt-2 w-80 bg-slate-900/95 backdrop-blur-2xl text-slate-100 rounded-2xl shadow-2xl border border-white/15 overflow-hidden z-40">
                 <div className="p-3 bg-white/5 border-b border-white/10 text-xs font-bold flex items-center justify-between">
                   <span>Thông báo yêu cầu mới ({notifications.length})</span>
                   {notifications.length > 0 && (
@@ -710,57 +736,57 @@ export default function OmniAgentDesk() {
 
           <button
             onClick={handleLogout}
-            className="px-3.5 py-2 text-xs font-semibold bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-xl transition"
+            className="px-3.5 py-2 text-xs font-semibold bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/35 rounded-xl transition cursor-pointer"
           >
             Khóa & Đăng xuất
           </button>
         </div>
       </header>
 
-      <div className="relative z-10 flex-1 max-w-[1480px] w-full mx-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Cột 1 */}
-        <aside className="lg:col-span-2 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 p-4 flex flex-col justify-between lg:h-[780px]">
-          <div className="space-y-2">
-            <p className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Bàn làm việc Chuyên viên
+      <div className="relative z-10 flex-1 max-w-[1520px] w-full mx-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* CỘT 1: MENU ĐIỀU HÀNH */}
+        <aside className="lg:col-span-2 bg-[#0a1020]/75 backdrop-blur-2xl rounded-3xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.5)] p-4 flex flex-col justify-between lg:h-[790px]">
+          <div className="space-y-2.5">
+            <p className="px-3 py-1 text-[10px] font-extrabold text-cyan-300/80 uppercase tracking-widest">
+              Điều hành Ca trực
             </p>
             <button
               type="button"
               onClick={() => setActiveTab("INBOX")}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition ${
+              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer ${
                 activeTab === "INBOX"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border border-indigo-400/30"
-                  : "text-slate-300 hover:bg-white/5"
+                  ? "bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 text-white border border-white/20 shadow-[0_8px_20px_-4px_rgba(99,102,241,0.55)]"
+                  : "text-slate-300 hover:bg-white/[0.06]"
               }`}
             >
               <span>📥 Hộp thư đến</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/15">
+              <span className="px-2 py-0.5 rounded-full text-[11px] bg-black/30 border border-white/10">
                 {openTickets.length}
               </span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("RESOLVED")}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition ${
+              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition cursor-pointer ${
                 activeTab === "RESOLVED"
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white border border-emerald-400/30"
-                  : "text-slate-300 hover:bg-white/5"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold shadow-[0_8px_20px_-4px_rgba(16,185,129,0.5)]"
+                  : "text-slate-300 hover:bg-white/[0.06]"
               }`}
             >
               <span>✅ Đã giải quyết</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/15">
+              <span className="px-2 py-0.5 rounded-full text-[11px] bg-black/25">
                 {resolvedTickets.length}
               </span>
             </button>
 
             <div className="pt-4 mt-4 border-t border-white/10 space-y-2.5">
-              <p className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Cổng Khách Hàng Độc Lập
+              <p className="px-3 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+                Cổng Khách hàng
               </p>
               <button
                 type="button"
                 onClick={() => window.open("/", "_blank")}
-                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold bg-gradient-to-r from-cyan-500/15 to-indigo-500/20 text-cyan-200 hover:from-cyan-500/25 hover:to-indigo-500/30 border border-cyan-400/30 transition group"
+                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold bg-gradient-to-r from-cyan-500/15 to-indigo-500/20 text-cyan-200 hover:from-cyan-500/25 hover:to-indigo-500/30 border border-cyan-400/35 transition group cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <span>🌐</span>
@@ -771,25 +797,28 @@ export default function OmniAgentDesk() {
             </div>
           </div>
 
-          <div className="mt-4 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-400 leading-relaxed">
-            <strong className="text-indigo-200 flex items-center gap-1.5 mb-1">
+          <div className="mt-4 p-3.5 rounded-2xl bg-gradient-to-b from-indigo-500/10 to-cyan-500/5 border border-cyan-400/25 text-[11px] text-slate-300 leading-relaxed">
+            <strong className="text-cyan-300 flex items-center gap-1.5 mb-1 font-bold">
               <span>✨</span> Trợ lý Tra cứu AI
             </strong>
             Kéo thả file, dán ảnh (Ctrl+V), gửi tin nhắn thoại Voice hoặc chèn mẫu tra cứu nhanh ở cột bên phải.
           </div>
         </aside>
 
-        {/* Cột 2: Danh sách yêu cầu */}
-        <section className="lg:col-span-4 bg-slate-900/65 backdrop-blur-xl rounded-3xl border border-white/10 flex flex-col h-[680px] lg:h-[780px] overflow-hidden">
+        {/* CỘT 2: DANH SÁCH YÊU CẦU */}
+        <section className="lg:col-span-4 bg-[#0a1020]/75 backdrop-blur-2xl rounded-3xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col lg:h-[790px]">
           <div className="p-4 border-b border-white/10 bg-white/[0.02] space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-bold text-sm text-white">
-                {activeTab === "INBOX"
-                  ? `📥 Yêu cầu chờ giải đáp (${displayedTickets.length})`
-                  : `✅ Yêu cầu đã hoàn tất (${displayedTickets.length})`}
+              <h2 className="font-extrabold text-sm text-white flex items-center gap-2">
+                <span>📋</span>
+                <span>
+                  {activeTab === "INBOX"
+                    ? `Yêu cầu chờ giải đáp (${displayedTickets.length})`
+                    : `Hồ sơ đã hoàn tất (${displayedTickets.length})`}
+                </span>
               </h2>
-              <span className="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-300 font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                 Live
               </span>
             </div>
@@ -800,29 +829,20 @@ export default function OmniAgentDesk() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="🔍 Tìm tên khách hàng, tiêu đề hoặc nội dung..."
-                className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400/60"
+                className="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 transition"
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-white"
-                >
-                  ✕
-                </button>
-              )}
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="flex flex-wrap gap-1.5">
               {DOMAIN_FILTERS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setDomainFilter(f.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition ${
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                     domainFilter === f.id
-                      ? "bg-indigo-500 text-white"
-                      : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                      ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white border-white/20 shadow-md"
+                      : "bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10"
                   }`}
                 >
                   {f.label}
@@ -831,59 +851,63 @@ export default function OmniAgentDesk() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5">
+          <div className="divide-y divide-white/[0.07] overflow-y-auto flex-1">
             {displayedTickets.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-slate-500 p-6 text-center">
-                <span className="text-3xl mb-2">📭</span>
-                <p className="text-xs font-medium">Không tìm thấy yêu cầu phù hợp</p>
+              <div className="p-10 text-center text-slate-500 text-xs">
+                Không có yêu cầu phù hợp bộ lọc hiện tại.
               </div>
             ) : (
               displayedTickets.map((t) => {
                 const meta = ticketMetaMap[t.id];
-                const custInfo = extractCustomerInfo(t, meta);
+                const info = extractCustomerInfo(t, meta);
+                const badge = detectDomainBadge(t.title);
                 const rating = extractTicketRating(t);
                 const isSelected = selectedTicket?.id === t.id;
-                const badge = detectDomainBadge(t.title);
+
                 return (
                   <div
                     key={t.id}
                     onClick={() => setSelectedTicket(t)}
-                    className={`p-4 cursor-pointer transition ${
+                    className={`p-4 cursor-pointer transition relative ${
                       isSelected
-                        ? "bg-gradient-to-r from-indigo-600/25 via-indigo-500/10 to-transparent border-l-4 border-cyan-400"
+                        ? "bg-gradient-to-r from-indigo-500/20 via-cyan-500/10 to-transparent border-l-4 border-l-cyan-400"
                         : "hover:bg-white/[0.04]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] mb-1.5">
+                    <div className="flex items-center justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-bold text-white truncate">{custInfo.name}</span>
+                        <span className="text-xs font-extrabold text-white truncate">
+                          {info.name}
+                        </span>
                         <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${badge.color}`}
+                          className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badge.color}`}
                         >
                           {badge.text}
                         </span>
                       </div>
-                      <span className="text-slate-500 shrink-0 font-mono text-[10px]">
+                      <span className="shrink-0 text-[10px] text-slate-400 font-mono">
                         {new Date(t.createdAt).toLocaleTimeString("vi-VN", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
                       </span>
                     </div>
-                    {custInfo.phone && (
-                      <p className="text-[11px] font-semibold text-emerald-400 mb-1">
-                        📞 {custInfo.phone}
+
+                    {info.phone && (
+                      <p className="text-[11px] text-cyan-300 font-semibold mb-1">
+                        📞 {info.phone}
                       </p>
                     )}
+
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-bold text-indigo-200 truncate">{t.title}</p>
                       {rating && (
-                        <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/35 text-amber-300 text-[10px] font-bold">
+                        <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35">
                           ⭐ {rating.stars}/5
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate mt-0.5">{t.description}</p>
+                    <p className="text-[11px] text-slate-400 line-clamp-1 mt-1">{t.description}</p>
                   </div>
                 );
               })
@@ -891,124 +915,138 @@ export default function OmniAgentDesk() {
           </div>
         </section>
 
-        {/* Cột 3: Bàn xử lý & Kéo thả File / Voice Chat */}
+        {/* CỘT 3: KHÔNG GIAN TƯ VẤN TRỰC TIẾP & TRA CỨU AI */}
         <section
           onDragOver={(e) => {
-            if (selectedTicket) {
-              e.preventDefault();
-              setIsAgentDragging(true);
-            }
+            e.preventDefault();
+            if (selectedTicket) setIsAgentDragging(true);
           }}
           onDragLeave={() => setIsAgentDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
             setIsAgentDragging(false);
-            const f = e.dataTransfer.files?.[0];
-            if (f && selectedTicket) {
-              processAgentFileDrop(f, selectedTicket.id, API_URL, fetchTickets);
+            const file = e.dataTransfer.files?.[0];
+            if (file && selectedTicket) {
+              processAgentFileDrop(file, selectedTicket.id, API_URL, fetchTickets);
             }
           }}
-          className={`relative lg:col-span-6 bg-slate-900/65 backdrop-blur-xl rounded-3xl border flex flex-col h-[720px] lg:h-[780px] overflow-hidden transition ${
-            isAgentDragging ? "border-cyan-400 ring-4 ring-cyan-400/25" : "border-white/10"
-          }`}
+          className="lg:col-span-6 bg-[#0a1020]/75 backdrop-blur-2xl rounded-3xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.5)] flex flex-col lg:h-[790px] overflow-hidden relative"
         >
           {isAgentDragging && (
-            <div className="absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center border-2 border-dashed border-cyan-400 rounded-3xl pointer-events-none">
+            <div className="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md border-2 border-dashed border-cyan-400 rounded-3xl flex flex-col items-center justify-center p-6 text-center pointer-events-none">
               <span className="text-4xl mb-2">📂</span>
-              <p className="text-base font-extrabold text-cyan-200">
-                Thả file hoặc hình ảnh vào đây để gửi cho khách
+              <p className="text-sm font-extrabold text-cyan-200">
+                Thả tệp hoặc hình ảnh vào đây để gửi ngay cho Khách hàng
               </p>
-              <p className="text-xs text-slate-400 mt-1">Hỗ trợ Ảnh, PDF, Word, Excel (tối đa 4MB)</p>
             </div>
           )}
 
           {selectedTicket ? (
             <>
-              <div className="p-4 border-b border-white/10 flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-950/60 to-slate-900/60">
+              <div className="p-4 border-b border-white/10 bg-white/[0.03] flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="font-bold text-white text-sm truncate">{selectedTicket.title}</h2>
+                  <h2 className="font-extrabold text-sm sm:text-base text-white truncate">
+                    {selectedTicket.title}
+                  </h2>
                   <p className="text-xs text-slate-400 mt-0.5 truncate">
                     Khách:{" "}
-                    <strong className="text-slate-200">
+                    <strong className="text-cyan-300">
                       {extractCustomerInfo(selectedTicket, activeMeta || undefined).name}
                     </strong>
-                    {extractCustomerInfo(selectedTicket, activeMeta || undefined).phone
-                      ? ` • 📞 ${extractCustomerInfo(selectedTicket, activeMeta || undefined).phone}`
-                      : ""}
+                    {extractCustomerInfo(selectedTicket, activeMeta || undefined).phone &&
+                      ` • 📞 ${extractCustomerInfo(selectedTicket, activeMeta || undefined).phone}`}
                   </p>
                 </div>
+
                 <button
                   type="button"
                   onClick={handleToggleResolve}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                  className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                     selectedTicket.status === "RESOLVED"
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30"
-                      : "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:opacity-95"
+                      ? "bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border-amber-400/40"
+                      : "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border-emerald-400/40"
                   }`}
                 >
-                  {selectedTicket.status === "RESOLVED" ? "↺ Mở lại" : "✓ Hoàn tất & Lưu trữ"}
+                  {selectedTicket.status === "RESOLVED" ? "↺ Mở lại hồ sơ" : "✅ Đánh dấu Hoàn tất"}
                 </button>
               </div>
 
               {activeRating && (
-                <div className="mx-4 mt-3 p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35">
-                  <p className="text-xs font-bold text-amber-300">
-                    ⭐ Đánh giá từ Khách hàng: {"★".repeat(activeRating.stars)} ({activeRating.stars}/5)
-                  </p>
+                <div className="px-4 py-2.5 bg-gradient-to-r from-amber-500/15 to-yellow-500/10 border-b border-amber-400/30 flex items-center justify-between text-xs">
+                  <span className="font-bold text-amber-200">
+                    ⭐ Khách đánh giá: {"★".repeat(activeRating.stars)} ({activeRating.stars}/5)
+                  </span>
                   {activeRating.comment && (
-                    <p className="text-xs text-amber-100/90 mt-0.5 italic">
-                      "{activeRating.comment}"
-                    </p>
+                    <span className="text-amber-100/90 italic truncate max-w-[60%]">
+                      “{activeRating.comment}”
+                    </span>
                   )}
                 </div>
               )}
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-950/40">
-                {(selectedTicket.messages || [])
-                  .filter((m) => m.sender !== "BOT")
-                  .map((msg) => {
-                    const isAgent = msg.sender === "AGENT";
-                    return (
+              <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-950/35">
+                <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-slate-300">
+                  <span className="font-bold text-cyan-300 block mb-1">📌 Mô tả yêu cầu ban đầu:</span>
+                  {renderClickableText(selectedTicket.description, false)}
+                </div>
+
+                {(selectedTicket.messages || []).map((m) => {
+                  const isAgent = m.sender === "AGENT";
+                  const isBot = m.sender === "BOT";
+                  return (
+                    <div
+                      key={m.id}
+                      className={`flex flex-col ${isAgent ? "items-end" : "items-start"}`}
+                    >
+                      <span className="text-[10px] font-semibold text-slate-400 mb-1 px-1">
+                        {isAgent
+                          ? "🎧 Chuyên viên (Bạn)"
+                          : isBot
+                          ? "🤖 Trợ lý AI Phân luồng"
+                          : "👤 Khách hàng"}
+                      </span>
                       <div
-                        key={msg.id}
-                        className={`flex flex-col ${isAgent ? "items-end" : "items-start"}`}
+                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm shadow-lg ${
+                          isAgent
+                            ? "bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-600 text-white border border-white/20 rounded-tr-sm"
+                            : isBot
+                            ? "bg-amber-500/15 text-amber-100 border border-amber-400/35 rounded-tl-sm"
+                            : "bg-slate-900/90 text-slate-100 border border-white/12 rounded-tl-sm"
+                        }`}
                       >
-                        <span className="text-[11px] font-medium text-slate-400 mb-1 px-1">
-                          {isAgent
-                            ? "🎧 Chuyên viên (Bạn)"
-                            : `👤 ${extractCustomerInfo(selectedTicket, activeMeta || undefined).name}`}
-                        </span>
-                        <div
-                          className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm shadow-md ${
-                            isAgent
-                              ? "bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white rounded-tr-sm border border-indigo-400/30"
-                              : "bg-slate-800/90 border border-white/10 text-slate-100 rounded-tl-sm"
-                          }`}
-                        >
-                          {renderChatContent(msg.content, isAgent)}
-                        </div>
+                        {renderChatContent(m.content, isAgent)}
                       </div>
-                    );
-                  })}
+                    </div>
+                  );
+                })}
                 <div ref={chatEndRef} />
               </div>
 
-              <div className="p-3.5 bg-indigo-950/40 border-t border-white/10 space-y-2.5">
+              <div className="p-3.5 bg-slate-950/70 border-t border-white/10 space-y-2.5">
                 {botSuggestion && (
-                  <div className="text-xs text-indigo-100 bg-indigo-500/15 p-3 rounded-xl border border-indigo-400/30">
-                    {botSuggestion.content}
+                  <div className="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-transparent border border-amber-400/35 text-[11px] text-amber-100 flex items-center justify-between gap-2">
+                    <p className="line-clamp-2">
+                      <strong className="text-amber-300">💡 Gợi ý AI:</strong> {botSuggestion.content}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setReplyText(botSuggestion.content)}
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[10px] transition cursor-pointer"
+                    >
+                      Dùng mẫu
+                    </button>
                   </div>
                 )}
 
                 <div>
-                  <p className="text-[11px] font-bold text-indigo-200 mb-1.5">
-                    🔎 Tra cứu nguồn thực tế & Đính kèm nhanh mẫu gửi khách:
+                  <p className="text-[10px] font-bold text-cyan-300 uppercase tracking-wider mb-1.5">
+                    ⚡ Tra cứu nguồn thực tế & Đính kèm nhanh mẫu gửi khách:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {RESOURCE_QUICK_ATTACHMENTS.map((item) => (
                       <div
                         key={item.label}
-                        className="flex items-center justify-between gap-1.5 bg-slate-900/80 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px]"
+                        className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px]"
                       >
                         <button
                           type="button"
@@ -1016,15 +1054,15 @@ export default function OmniAgentDesk() {
                             setReplyText(item.replyTemplate);
                             setAttachedImageUrl(item.imageUrl);
                           }}
-                          className="text-left font-semibold text-slate-200 hover:text-cyan-300 truncate"
+                          className="text-left text-slate-200 hover:text-cyan-300 font-semibold truncate flex-1 cursor-pointer"
                         >
                           {item.label}
                         </button>
                         <a
                           href={item.searchUrl}
                           target="_blank"
-                          rel="noreferrer"
-                          className="shrink-0 px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 font-semibold"
+                          rel="noopener noreferrer"
+                          className="shrink-0 px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 text-[10px] font-bold"
                         >
                           Tra cứu ↗
                         </a>
@@ -1032,107 +1070,107 @@ export default function OmniAgentDesk() {
                     ))}
                   </div>
                 </div>
-              </div>
 
-              <form
-                onSubmit={handleAgentReply}
-                className="p-3.5 bg-slate-950/85 border-t border-white/10 space-y-2"
-              >
-                <input
-                  type="url"
-                  value={attachedImageUrl}
-                  onChange={(e) => setAttachedImageUrl(e.target.value)}
-                  placeholder="🔗 Dán link ảnh hoặc link trang web (Facebook, Maps...) muốn gửi cho khách..."
-                  className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
-                />
-                <div className="flex items-center gap-2">
-                  <input
-                    ref={agentFileInputRef}
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f && selectedTicket) {
-                        processAgentFileDrop(f, selectedTicket.id, API_URL, fetchTickets);
-                        e.target.value = "";
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => agentFileInputRef.current?.click()}
-                    title="Kéo thả hoặc chọn file PDF, Word, Excel, Ảnh"
-                    className="shrink-0 px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-bold transition flex items-center gap-1"
-                  >
-                    <span>📎</span>
-                    <span>File</span>
-                  </button>
-
+                <div className="space-y-2 pt-1">
                   <input
                     type="text"
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    onPaste={(e) => {
-                      const item = Array.from(e.clipboardData.items).find((i) =>
-                        i.type.startsWith("image/")
-                      );
-                      const file = item?.getAsFile();
-                      if (file && selectedTicket) {
-                        e.preventDefault();
-                        processAgentFileDrop(file, selectedTicket.id, API_URL, fetchTickets);
-                      }
-                    }}
-                    placeholder="Soạn phản hồi, dán ảnh (Ctrl+V) hoặc kéo thả file..."
-                    className="min-w-0 flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                    value={attachedImageUrl}
+                    onChange={(e) => setAttachedImageUrl(e.target.value)}
+                    placeholder="🔗 Dán link ảnh hoặc link trang web (Facebook, Maps...) muốn gửi cho khách..."
+                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-1.5 text-[11px] text-cyan-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
                   />
 
                   {isRecordingAgentVoice ? (
-                    <div className="flex items-center gap-1.5 bg-rose-500/20 border border-rose-400/40 px-2.5 py-1.5 rounded-xl shrink-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
-                      <span className="text-xs font-bold text-rose-200">{agentRecordSec}s</span>
-                      <button
-                        type="button"
-                        onClick={() => stopAgentVoiceRecord(false)}
-                        className="px-2 py-1 rounded-lg bg-white/10 text-[11px] text-slate-200 font-semibold"
-                      >
-                        Hủy
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stopAgentVoiceRecord(true)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-bold"
-                      >
-                        Gửi Voice
-                      </button>
+                    <div className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-rose-500/20 border border-rose-400/40">
+                      <span className="text-xs font-bold text-rose-200 flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+                        Đang ghi âm phản hồi ({agentRecordSec}s)...
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => stopAgentVoiceRecord(false)}
+                          className="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-slate-200 cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => stopAgentVoiceRecord(true)}
+                          className="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
+                        >
+                          Gửi Voice ➤
+                        </button>
+                      </div>
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={startAgentVoiceRecord}
-                      title="Ghi âm giọng nói tư vấn trực tiếp cho khách hàng"
-                      className="shrink-0 px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1"
-                    >
-                      <span>🎙️</span>
-                      <span>Voice</span>
-                    </button>
-                  )}
+                    <form onSubmit={handleAgentReply} className="flex items-center gap-2">
+                      <input
+                        ref={agentFileInputRef}
+                        type="file"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f && selectedTicket) {
+                            processAgentFileDrop(f, selectedTicket.id, API_URL, fetchTickets);
+                          }
+                          e.target.value = "";
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => agentFileInputRef.current?.click()}
+                        className="shrink-0 px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/15 text-xs font-bold text-slate-200 transition cursor-pointer"
+                      >
+                        📎 File
+                      </button>
 
-                  <button
-                    type="submit"
-                    className="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-95 text-white text-xs font-bold transition"
-                  >
-                    Gửi thư
-                  </button>
+                      <input
+                        type="text"
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        onPaste={(e) => {
+                          const item = Array.from(e.clipboardData.items).find((i) =>
+                            i.type.startsWith("image/")
+                          );
+                          const file = item?.getAsFile();
+                          if (file && selectedTicket) {
+                            e.preventDefault();
+                            processAgentFileDrop(file, selectedTicket.id, API_URL, fetchTickets);
+                          }
+                        }}
+                        placeholder="Soạn phản hồi, dán ảnh (Ctrl+V) hoặc kéo thả file..."
+                        className="flex-1 min-w-0 bg-slate-900/95 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={startAgentVoiceRecord}
+                        className="shrink-0 px-3 py-2.5 rounded-xl bg-white/[0.06] hover:bg-rose-500/20 border border-white/15 text-xs font-bold text-slate-200 hover:text-rose-200 transition cursor-pointer"
+                      >
+                        🎙️ Voice
+                      </button>
+
+                      <button
+                        type="submit"
+                        className="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:brightness-110 text-white text-xs sm:text-sm font-extrabold shadow-[0_6px_20px_-4px_rgba(99,102,241,0.6)] transition cursor-pointer"
+                      >
+                        Gửi thư
+                      </button>
+                    </form>
+                  )}
                 </div>
-              </form>
+              </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-slate-500 p-8 text-center">
-              <span className="text-4xl mb-3">🎧</span>
-              <p className="text-sm font-semibold text-slate-300">
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500/20 to-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-3xl mb-4 shadow-[0_0_30px_rgba(34,211,238,0.15)]">
+                🎧
+              </div>
+              <p className="text-base font-bold text-white">
                 Chọn một yêu cầu bên trái để bắt đầu tư vấn trực tiếp
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1.5 max-w-sm">
                 Hỗ trợ nhắn tin, kéo thả tài liệu, dán ảnh chụp màn hình và gọi thoại Voice
               </p>
             </div>
