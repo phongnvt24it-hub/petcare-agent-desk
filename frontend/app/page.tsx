@@ -500,9 +500,7 @@ export default function OmniCustomerPortal() {
             return;
           }
 
-          setPendingCustomerToken(data.access_token);
-          setKycMode(data.hasFaceRegistered ? "VERIFY" : "REGISTER");
-          setPortalStage("FACE_KYC");
+          saveTrustedCustomerSession(data.access_token, data.user?.name || customerName || customerEmail.split("@")[0], data.user?.email || customerEmail.trim()); setPortalStage("PORTAL_READY");
         } catch (err: any) {
           setAuthIsError(true);
           setAuthMsg(err?.message || "Lỗi xác thực Google.");
@@ -562,9 +560,7 @@ export default function OmniCustomerPortal() {
         return;
       }
 
-      setPendingCustomerToken(data.access_token);
-      setKycMode(data.hasFaceRegistered ? "VERIFY" : "REGISTER");
-      setPortalStage("FACE_KYC");
+      saveTrustedCustomerSession(data.access_token, data.user?.name || customerName || customerEmail.split("@")[0], data.user?.email || customerEmail.trim()); setPortalStage("PORTAL_READY");
     } catch (err: any) {
       setAuthIsError(true);
       setAuthMsg(err?.message || "Lỗi đăng nhập Google.");
@@ -636,11 +632,7 @@ export default function OmniCustomerPortal() {
       return;
     }
 
-    if (!isLoginMode) {
-      setKycMode("REGISTER");
-      setPortalStage("FACE_KYC");
-      return;
-    }
+    if (!isLoginMode) { saveTrustedCustomerSession("", customerName.trim(), customerEmail.trim()); setPortalStage("PORTAL_READY"); return; }
 
     setAuthLoading(true);
     try {
@@ -678,9 +670,7 @@ export default function OmniCustomerPortal() {
         return;
       }
 
-      setPendingCustomerToken(data.access_token);
-      setKycMode(data.hasFaceRegistered ? "VERIFY" : "REGISTER");
-      setPortalStage("FACE_KYC");
+      saveTrustedCustomerSession(data.access_token, data.user?.name || customerName || customerEmail.split("@")[0], data.user?.email || customerEmail.trim()); setPortalStage("PORTAL_READY");
     } catch {
       setAuthIsError(true);
       setAuthMsg("Không thể kết nối máy chủ xác thực.");
