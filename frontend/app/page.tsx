@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -1375,7 +1375,7 @@ export default function OmniCustomerPortal() {
                   ? "Đang kiểm tra..."
                   : isLoginMode
                   ? "Đăng nhập vào Cổng Hỗ trợ →"
-                  : "Tiếp tục Định danh Khuôn mặt →"}
+                  : "Đăng ký & Vào Cổng Hỗ trợ →"}
               </button>
             </form>
 
